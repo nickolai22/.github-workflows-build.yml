@@ -1,21 +1,15 @@
-yaml
-name: Build MedianXLOfflineTools (Windows)
-
+name: Build MedianXLOfflineTools
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
-
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
-
       - name: Install Qt 5.15.2 & MinGW
         uses: jurplel/install-qt-action@v3
         with:
@@ -25,7 +19,6 @@ jobs:
           arch: 'win64_mingw81'
           install-deps: 'true'
           tools: 'tools_mingw,mingw81'
-
       - name: Build project with qmake
         shell: cmd
         run: |
@@ -33,7 +26,6 @@ jobs:
           cd build
           qmake ..\MedianXLOfflineTools.pro CONFIG+=release
           mingw32-make -j4
-
       - name: Package executable and DLLs
         shell: cmd
         run: |
@@ -41,10 +33,8 @@ jobs:
           copy build\release\*.exe dist\
           cd dist
           for %%f in (*.exe) do windeployqt "%%f"
-
       - name: Upload compiled archive
         uses: actions/upload-artifact@v4
         with:
           name: MedianXLOfflineTools-0.5.3-win64
           path: dist/
-          
